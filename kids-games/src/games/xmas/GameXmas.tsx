@@ -5,13 +5,11 @@ import { PlayerState, Platform, PlatformConfig, GameState, Projectile, Snowman, 
 import { PhysicsSystem } from '../core/systems/PhysicsSystem';
 import { GameScene } from './components/GameScene';
 import { DEFAULT_LEVEL_CONFIGS } from './constants';
-import { SwipeState, createSwipeState } from '../core/controllers/SwipeController';
+import { SwipeState, TouchState, createSwipeState } from '../core/controllers/SwipeController';
 import { JumpIndicator } from './components/JumpIndicator';
 import { LevelSelector } from './components/LevelSelector';
 import { createPlayer, handleFlyPlayer } from '../core/entities/PlayerEntity';
 import { regeneratePlatforms, updatePlatforms } from '../core/entities/PlatformEntity';
-import { SnowballSystem } from '../core/systems/SnowballSystem';
-
 import { useLevelManager } from './hooks/useLevelManager';
 import { useLevel1State } from './hooks/useLevel1State';
 import { useLevel2State } from './hooks/useLevel2State';
@@ -107,7 +105,7 @@ const GameXmas = ({ onBack }: GameXmasProps) => {
                 break;
             
             case 'LEVEL_2':
-                handleLevel2Shot(player, newSwipeState, size);
+                // handleLevel2Shot(player, newSwipeState, size);
                 break;
             
             case 'LEVEL_3':
@@ -122,6 +120,14 @@ const GameXmas = ({ onBack }: GameXmasProps) => {
         handleLevel1Jump,
         size
     ]);
+
+    const handleTouchStart = useCallback((newTouchState: TouchState) => {
+        switch (currentLevel) {
+            case 'LEVEL_2':
+                handleLevel2Shot(player, newTouchState, size);
+                break;
+        }
+    }, [currentLevel, player, handleLevel2Shot, size]);
 
     const updateGame = useCallback((deltaTime: number) => {
         if (gameState.isLevelComplete) return;
@@ -231,7 +237,7 @@ const GameXmas = ({ onBack }: GameXmasProps) => {
     }
 
     return (
-        <GameEngine onBack={onBack} onSwipe={handleSwipe} width={size.width} height={size.height}>
+        <GameEngine onBack={onBack} onSwipe={handleSwipe} onTouchStart={handleTouchStart} width={size.width} height={size.height}>
             <GameScene 
                 size={size}
                 platforms={platforms || []} 

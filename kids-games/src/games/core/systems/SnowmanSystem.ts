@@ -6,6 +6,8 @@ import {
     checkProjectileHit 
 } from '../entities/SnowmanEntity';
 
+const SNOWMAN_SHOW_ACTIVE_COUNT = 8;
+
 export class SnowmanSystem {
     static generateSnowman(size: AppSize): Snowman {
         const x = Math.random() * (size.width - 100) + 50;
@@ -24,7 +26,7 @@ export class SnowmanSystem {
         
         const remainingNeeded = goalScore - currentScore;
         // Generate more frequently when fewer snowmen are active
-        return activeSnowmen < 3 && remainingNeeded > 0;
+        return activeSnowmen < SNOWMAN_SHOW_ACTIVE_COUNT && remainingNeeded > 0;
     }
 
     static updateSnowmen(snowmen: Snowman[], deltaTime: number, size: AppSize): Snowman[] {

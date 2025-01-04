@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { ShootingSystem } from "../../core/systems/ShootingSystem";
 import { SnowmanSystem } from "../../core/systems/SnowmanSystem";
 import { PlayerState, Projectile, Snowman, Platform, AppSize } from "../types";
-import { SwipeState } from "../../core/controllers/SwipeController";
+import { SwipeState, TouchState } from "../../core/controllers/SwipeController";
+
+const SHOOT_COOLDOWN = 500;
 
 export const useLevel2State = (initialState: {
   projectiles: Projectile[];
@@ -17,14 +19,20 @@ export const useLevel2State = (initialState: {
     isLevelComplete: false
   });
 
-  const handleShot = (player: PlayerState, swipeState: SwipeState, size: AppSize) => {
-    if (swipeState.isActive && swipeState.endPoint) {
-      const newProjectile = ShootingSystem.startShot(player, swipeState, size);
-      if (newProjectile) {
-        setState((prev) => ({
-          ...prev,
-          projectiles: [...prev.projectiles, newProjectile]
-        }));
+  const lastShotTime = useRef(0);
+
+  const handleShot = (player: PlayerState, triggerState: SwipeState | TouchState, size: AppSize) => {
+    if (triggerState.isActive) {
+      const currentTime = performance.now();
+      if (currentTime - lastShotTime.current >= SHOOT_COOLDOWN) {
+        const newProjectile = ShootingSystem.startShot(player, triggerState, size);
+        if (newProjectile) {
+          setState((prev) => ({
+            ...prev,
+            projectiles: [...prev.projectiles, newProjectile]
+          }));
+          lastShotTime.current = currentTime;
+        }
       }
     }
   };
@@ -63,17 +71,14 @@ export const useLevel2State = (initialState: {
 
       // Update snowmen
       let updatedSnowmen = SnowmanSystem.updateSnowmen(prevState.snowmen, deltaTime, size);
-      console.log('updatedSnowmen', updatedSnowmen)
       // Generate new snowmen if needed
       if (SnowmanSystem.shouldGenerateNewSnowman(updatedSnowmen, prevState.goalScore, prevState.score, size)) {
         const newSnowman = SnowmanSystem.generateSnowman(size);
-        console.log('newSnowman', newSnowman);
         updatedSnowmen = [...updatedSnowmen, newSnowman];
       }
 
       // Check hits
       const { hits, remainingSnowmen } = SnowmanSystem.checkSnowmanHits(activeProjectiles, updatedSnowmen);
-      console.log('remainingSnowmen', remainingSnowmen)
       return {
         ...prevState,
         projectiles: activeProjectiles,

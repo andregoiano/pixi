@@ -83,7 +83,7 @@ export const GameScene = ({
                     />
                     <WinConfetti size={size} />
                     <Text 
-                        text="Bravo Stefan!"
+                        text="Bravo Ștefan!"
                         anchor={0.5}
                         x={size.width / 2}
                         y={size.height / 2 - 50}

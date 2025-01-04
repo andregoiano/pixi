@@ -1,14 +1,15 @@
 import { PlayerState, Projectile, Platform, Snowman, AppSize } from '../../xmas/types';
-import { SwipeState } from '../controllers/SwipeController';
+import { SwipeState, TouchState } from '../controllers/SwipeController';
 
 export class ShootingSystem {
-    static startShot(player: PlayerState, swipeState: SwipeState, size: AppSize): Projectile | null {
-        if (!swipeState.startPoint || !swipeState.endPoint) return null;
+    static startShot(player: PlayerState, triggerState: SwipeState | TouchState, size: AppSize): Projectile | null {
+        if (!triggerState.startPoint) return null;
 
-        const baseSpeed = Math.min(swipeState.magnitude * 8, size.height - 50);
+        // const baseSpeed = Math.min(triggerState.magnitude * 8, size.height - 50);
+        const baseSpeed = 1000
         
-        const dx = swipeState.startPoint.x - swipeState.endPoint.x;
-        const dy = swipeState.startPoint.y - swipeState.endPoint.y;
+        const dx = player.x - triggerState.startPoint.x;
+        const dy = player.y - triggerState.startPoint.y;
         const angle = Math.atan2(-dy, -dx);
 
         return {

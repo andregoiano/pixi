@@ -110,7 +110,7 @@ export const DEFAULT_LEVEL_CONFIGS: Record<string, LevelConfig> = {
             minHeight: 100,
             maxHeight: 200
         },
-        goalScore: 15
+        goalScore: 150
     },
     LEVEL_3: {
         count: 20,

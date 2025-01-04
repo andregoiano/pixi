@@ -5,7 +5,9 @@ import {
     SwipeState, 
     createSwipeState, 
     calculateSwipeDirection, 
-    calculateSwipeMagnitude 
+    calculateSwipeMagnitude, 
+    createTouchState,
+    TouchState
 } from './controllers/SwipeController';
 
 const GameWrapper = styled.div`
@@ -19,12 +21,16 @@ interface GameEngineProps {
     children: React.ReactNode;
     onBack: () => void;
     onSwipe?: (state: SwipeState) => void;
+    onTouchStart?: (state: TouchState) => void;
+    onTouchMove?: (state: TouchState) => void;
+    onTouchEnd?: (state: TouchState) => void;
     width: number;
     height: number;
 }
 
-const GameEngine = ({ children, onBack, onSwipe, width, height }: GameEngineProps) => {
+const GameEngine = ({ children, onBack, onSwipe, onTouchStart, onTouchMove, onTouchEnd, width, height }: GameEngineProps) => {
     const [swipeState, setSwipeState] = useState<SwipeState>(createSwipeState());
+    const [touchState, setTouchState] = useState<TouchState>(createTouchState());
 
     const handleStart = useCallback((x: number, y: number, rect: DOMRect) => {
         if (!onSwipe) return;
@@ -40,8 +46,10 @@ const GameEngine = ({ children, onBack, onSwipe, width, height }: GameEngineProp
             magnitude: 0
         };
         setSwipeState(newState as SwipeState);
+        setTouchState(newState as TouchState);
+        onTouchStart(newState as TouchState);
         onSwipe(newState as SwipeState);
-    }, [onSwipe]);
+    }, [onSwipe, onTouchStart]);
 
     const handleMove = useCallback((x: number, y: number, rect: DOMRect) => {
         if (!onSwipe || !swipeState.isActive || !swipeState.startPoint) return;
@@ -62,20 +70,26 @@ const GameEngine = ({ children, onBack, onSwipe, width, height }: GameEngineProp
         };
 
         setSwipeState(newState);
-        onSwipe(newState);
-    }, [swipeState, onSwipe]);
+        setTouchState(newState);
+        if (onSwipe) onSwipe(newState);
+        if (onTouchMove) onTouchMove(newState);
+    }, [swipeState, onSwipe, onTouchMove]);
 
     const handleEnd = useCallback(() => {
         if (!onSwipe) return;
         
-        if (swipeState.isActive && swipeState.direction !== 'NONE') {
+        if (swipeState.isActive) {
             onSwipe(swipeState);
+            if (onTouchEnd) onTouchEnd(touchState);
         }
         
         const newState = createSwipeState();
+        const newTouchState = createTouchState(); 
         setSwipeState(newState);
+        setTouchState(newTouchState);
         onSwipe(newState);
-    }, [swipeState, onSwipe]);
+        if (onTouchEnd) onTouchEnd(newTouchState);
+    }, [swipeState, onSwipe, onTouchEnd]);
 
     // Touch events
     const handleTouchStart = useCallback((e: React.TouchEvent) => {

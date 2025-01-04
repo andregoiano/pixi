@@ -1,7 +1,7 @@
 import { Container, Text, Graphics, Sprite } from '@pixi/react';
 import { useCallback } from 'react';
 import '@pixi/events';
-import { AppSize, LevelConfig } from '../types';
+import { AppSize } from '../types';
 
 interface LevelSelectorProps {
     onSelectLevel: (level: string) => void;
@@ -17,7 +17,7 @@ export const LevelSelector = ({ onSelectLevel, onBack, size}: LevelSelectorProps
     return (
         <Container>
             <Text 
-                text="La Multi Ani Stefan"
+                text="La Multi Ani Ștefan"
                 x={size.width / 2}
                 y={170}
                 anchor={0.5}

@@ -13,7 +13,23 @@ export interface SwipeState {
   magnitude: number;
 }
 
+export interface TouchState {
+  isActive: boolean;
+  startPoint: Vector2D | null;
+  endPoint: Vector2D | null;
+  direction: SwipeDirection;
+  magnitude: number;
+}
+
 export const createSwipeState = (): SwipeState => ({
+  isActive: false,
+  startPoint: null,
+  endPoint: null,
+  direction: 'NONE',
+  magnitude: 0
+});
+
+export const createTouchState = (): TouchState => ({
   isActive: false,
   startPoint: null,
   endPoint: null,
