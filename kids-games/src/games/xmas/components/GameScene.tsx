@@ -95,7 +95,7 @@ export const GameScene = ({
                         }}
                     />
                     <Text 
-                        text="Mai multe aventuri!"
+                        text="Joaca altă rundă!"
                         anchor={0.5}
                         x={size.width / 2}
                         y={size.height / 2 + 50}
